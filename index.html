@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your gym app quiz</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF6B5A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF4EF;--card:#fff;--ink:#2A1A1F;--muted:#7A5F66;--line:#F3D9D0;--coral:#FF6B5A;--coral-d:#E85445;--peach:#FFE0D6;--plum:#3B1E2B}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%}
+body{font:16px/1.5 'Outfit',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.back[hidden]{visibility:hidden;display:grid}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--peach);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--coral),#FF9A6B);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.count{font-size:13px;font-weight:600;color:var(--muted);width:44px;text-align:right}
+main{flex:1;display:flex;flex-direction:column}
+.step{animation:in .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{font-size:14px;font-weight:600;color:var(--coral-d);margin-bottom:8px}
+h1{font-size:clamp(28px,7.5vw,38px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+.hint{color:var(--muted);margin-top:10px;font-size:16px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;min-height:60px;font-size:16px;font-weight:600;transition:border-color .15s,transform .15s,background .15s}
+.opt:active{transform:scale(.98)}
+.opt .ic{font-size:22px;width:30px;text-align:center;flex:none}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px;line-height:1.35}
+.opt.on{border-color:var(--coral);background:#FFF0EB}
+.opt .tick{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.opt.on .tick{background:var(--coral);border-color:var(--coral)}
+.two .opt{flex-direction:column;align-items:flex-start;gap:6px}
+.two .opt .tick{position:absolute;opacity:0}
+.sw{display:flex;gap:6px}.sw i{width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);color:var(--ink);margin-top:12px;outline:none}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--coral)}
+.foot{margin-top:auto;padding-top:22px}
+.go{width:100%;min-height:56px;border:0;border-radius:18px;background:var(--coral);color:#fff;font-size:18px;font-weight:700;box-shadow:0 12px 26px -10px rgba(255,107,90,.8);transition:opacity .2s,transform .15s}
+.go:active{transform:scale(.98)}
+.go:disabled{background:#FFC9BF;box-shadow:none;cursor:default}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-weight:600;font-size:15px;min-height:44px}
+.hero{background:var(--plum);color:#fff;border-radius:28px;padding:30px 24px;position:relative;overflow:hidden}
+.hero h1{color:#fff;font-size:clamp(32px,9vw,44px)}
+.hero p{color:#F7D6DD;margin-top:12px;font-size:17px}
+.hero .blob{position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF9A6B,var(--coral) 55%,transparent 70%);opacity:.9}
+.hero .blob2{position:absolute;right:40px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#FFB8A8 0,transparent 70%);opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px}
+.sum{margin-top:18px;background:var(--card);border-radius:20px;border:1px solid var(--line);padding:6px 16px}
+.sum div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum div:last-child{border:0}
+.sum b{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.msg{margin-top:14px;font-size:15px;border-radius:14px;padding:12px 14px}
+.msg.ok{background:#E8F7EE;color:#1D6B3A}
+.msg.err{background:#FDECEC;color:#A3262B}
+.big{font-size:64px;line-height:1;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" aria-label="Back" hidden>&#8592;</button>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <span class="count" id="count"></span>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+{
+// Web3Forms key (public by design): answers arrive by email in Carlos's Gmail.
+const FORM_KEY = '65060039-3af1-4563-91db-41a806ce8e2e';
+const SAVE = 'gymquiz_v1';
+
+// Each step: id, title, hint, type (one | many | text | colors), options [icon, label, sub]
+const steps = [
+  {id:'goal', type:'many', max:2, title:'What do you want the gym to do for you?', hint:'Pick up to 2.', opts:[
+    ['🍑','Build glutes + legs'],['✨','Tone up all over'],['🔥','Lose weight'],['💪','Get stronger'],['⚡','More energy, feel healthier'],['🪞','Feel more confident']]},
+  {id:'focus', type:'many', title:'Which parts do you want to work on most?', hint:'Pick all you want.', opts:[
+    ['🍑','Glutes'],['🦵','Legs'],['🧘','Abs + core'],['💁','Arms'],['🧍','Back + posture'],['🌀','Full body, everything']]},
+  {id:'level', type:'one', title:'How much have you been to the gym before?', opts:[
+    ['🌱','Never, totally new','Show me everything step by step'],['👟','A few times','I know a little'],['🔁','I used to go, then stopped','Getting back into it'],['🏋️','I go pretty often','I know my way around']]},
+  {id:'days', type:'one', title:'How many days a week do you want to go?', hint:'Be honest, the plan will fit it.', opts:[
+    ['2️⃣','2 days'],['3️⃣','3 days'],['4️⃣','4 days'],['5️⃣','5 or more']]},
+  {id:'time', type:'one', title:'How long can each workout be?', opts:[
+    ['⏱️','About 30 min'],['⏱️','About 45 min'],['⏱️','About 1 hour'],['⏱️','More than 1 hour']]},
+  {id:'where', type:'one', title:'Where will you work out?', opts:[
+    ['🏢','Big gym','Lots of machines + weights'],['🏠','At home','Little or no equipment'],['🔀','A mix of both']]},
+  {id:'like', type:'many', title:'What sounds fun to you?', hint:'Pick all you like.', opts:[
+    ['🏋️','Lifting weights'],['⚙️','Machines'],['🏃','Treadmill / StairMaster'],['🚴','Bike or elliptical'],['🤸','Stretching + mobility'],['👯','Classes'],['🤷','Not sure yet']]},
+  {id:'hate', type:'many', title:'Anything you really DON\'T want to do?', hint:'Pick any, or skip.', skip:true, opts:[
+    ['🏃','Running'],['😮‍💨','Super long cardio'],['🏋️','Heavy weights'],['🦘','Jumping exercises'],['👀','Exercises in front of everyone']]},
+  {id:'feel', type:'one', title:'How do you feel walking into a gym?', opts:[
+    ['😎','Confident','I just need a plan'],['🙂','A little nervous','Tell me exactly what to do'],['😬','Pretty nervous','I want to know where to go and how each move works']]},
+  {id:'body', type:'many', title:'Anything that hurts or that we should be careful with?', hint:'Pick any, or skip.', skip:true, opts:[
+    ['✅','Nothing, I\'m good'],['🦵','Knees'],['🔙','Lower back'],['💪','Shoulders'],['🦶','Ankles / feet']]},
+  {id:'features', type:'many', title:'What do you want in YOUR app?', hint:'Pick everything you\'d use.', opts:[
+    ['📋','Today\'s workout','Exactly what to do each day'],['🎥','How to do each exercise','Pictures + simple steps'],['📈','Log my weights + reps','See myself get stronger'],['📅','Check-in calendar','Tap "I went", days fill in'],['🔥','Streaks','How many days in a row'],['🏅','Badges + rewards','Unlock them as you go'],['📸','Progress photos','Private, just for me'],['📏','Weight + measurements','Track changes over time'],['⏲️','Rest timer','Between sets'],['💧','Water + steps','Daily goals']]},
+  {id:'motivate', type:'many', title:'What keeps you going?', hint:'Pick all that work for you.', opts:[
+    ['🔥','Not breaking my streak'],['📈','Seeing my numbers go up'],['🏅','Unlocking rewards'],['💌','Cute messages from the app'],['👫','Going with Carlos'],['🪞','Seeing my body change']]},
+  {id:'food', type:'one', title:'Want help with food too?', opts:[
+    ['🥗','Yes, simple tips','What to eat around the gym'],['🍗','Yes, track protein','A simple daily protein goal'],['🙅','No, just the gym']]},
+  {id:'remind', type:'one', title:'Do you want reminders?', opts:[
+    ['🌅','Yes, in the morning'],['🌙','Yes, in the evening'],['🔕','No reminders']]},
+  {id:'colors', type:'one', title:'Pick your app\'s colors', hint:'You can change your mind later.', grid:true, opts:[
+    ['','Pink + white',['#FF8FAB','#FFE3EA','#FFFFFF']],['','Lilac dream',['#B79CED','#EDE4FF','#FFFFFF']],['','Black + gold',['#111111','#D4AF37','#2A2A2A']],['','Coral sunset',['#FF6B5A','#FFB38A','#FFF4EF']],['','Mint fresh',['#3CCFA5','#DDF7EE','#FFFFFF']],['','Baby blue',['#7EB6FF','#E3F0FF','#FFFFFF']]]},
+  {id:'mode', type:'one', title:'Light or dark app?', opts:[
+    ['☀️','Light'],['🌙','Dark'],['🤷','Either is fine']]},
+  {id:'name', type:'text', title:'Any name ideas for your app?', hint:'Optional. Something cute, funny, anything.', input:true, skip:true, ph:'e.g. Glow Up Club'},
+  {id:'extra', type:'text', title:'Anything else you want in it?', hint:'Optional. Apps you like, things you hate, wild ideas. Write anything.', skip:true, ph:'Type here...'},
+];
+
+const total = steps.length;
+let st; try { st = JSON.parse(localStorage.getItem(SAVE)) || null } catch { st = null }
+if (!st || typeof st !== 'object') st = { i: -1, a: {} };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)) } catch {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const main = $('main');
+
+function head(n) {
+  $('bar').style.width = n < 0 ? '0%' : Math.min(100, (n + 1) / (total + 1) * 100) + '%';
+  $('count').textContent = n >= 0 && n < total ? (n + 1) + '/' + total : '';
+  $('back').hidden = n < 0;
+}
+
+function intro() {
+  head(-1);
+  main.innerHTML = `<div class="step">
+    <div class="hero"><i class="blob"></i><i class="blob2"></i>
+      <p style="margin:0;color:#FFB8A8;font-weight:600">Made just for you</p>
+      <h1 style="margin-top:8px;position:relative">Hi Dyleniss! 💖</h1>
+      <p style="position:relative">Carlos is building you your own gym app. Answer a few quick questions so it's made exactly the way you want.</p>
+      <div class="chips"><span>⏱️ about 3 minutes</span><span>👆 just tap</span><span>🔒 only Carlos sees it</span></div>
+    </div>
+    <div class="foot"><button class="go" id="start">${st.i >= 0 ? 'Keep going' : 'Let\'s start'}</button></div>
+  </div>`;
+  $('start').onclick = () => go(Math.max(0, st.i));
+}
+
+function render(n) {
+  const s = steps[n]; head(n);
+  const val = st.a[s.id];
+  let body = '';
+  if (s.type === 'text') {
+    body = s.input ? `<input type="text" id="txt" maxlength="60" placeholder="${esc(s.ph)}" value="${esc(val || '')}">`
+                   : `<textarea id="txt" maxlength="800" placeholder="${esc(s.ph)}">${esc(val || '')}</textarea>`;
+  } else {
+    const sel = s.type === 'many' ? (val || []) : [val];
+    body = `<div class="opts${s.grid ? ' two' : ''}">` + s.opts.map((o, k) => {
+      const on = sel.includes(o[1]);
+      const left = s.grid ? `<span class="sw">${o[2].map(c => `<i style="background:${c}"></i>`).join('')}</span>` : `<span class="ic">${o[0]}</span>`;
+      return `<button class="opt${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}">${left}<span>${esc(o[1])}${typeof o[2] === 'string' ? `<small>${esc(o[2])}</small>` : ''}</span>${s.grid ? '' : '<span class="tick">✓</span>'}</button>`;
+    }).join('') + `</div>`;
+  }
+  const last = n === total - 1;
+  main.innerHTML = `<div class="step">
+    <h1>${esc(s.title)}</h1>${s.hint ? `<p class="hint">${esc(s.hint)}</p>` : ''}
+    ${body}
+    <div class="foot">
+      <button class="go" id="next">${last ? 'See my answers' : 'Next'}</button>
+      ${s.skip ? `<button class="skip" id="skip">Skip</button>` : ''}
+    </div></div>`;
+
+  const next = $('next');
+  const ready = () => {
+    const v = st.a[s.id];
+    next.disabled = !(s.skip || (Array.isArray(v) ? v.length : v));
+  };
+  if (s.type === 'text') {
+    const t = $('txt');
+    t.oninput = () => { st.a[s.id] = t.value; save(); };
+  } else {
+    main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const label = s.opts[+b.dataset.k][1];
+      if (s.type === 'one') { st.a[s.id] = label; save(); render(n); setTimeout(() => go(n + 1), 220); return; }
+      let arr = st.a[s.id] || [];
+      if (arr.includes(label)) arr = arr.filter(x => x !== label);
+      else { if (s.max && arr.length >= s.max) arr = arr.slice(1); arr = [...arr, label]; }
+      st.a[s.id] = arr; save();
+      main.querySelectorAll('.opt').forEach(x => { const on = arr.includes(s.opts[+x.dataset.k][1]); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      ready();
+    });
+  }
+  ready();
+  next.onclick = () => go(n + 1);
+  if ($('skip')) $('skip').onclick = () => { if (s.type === 'text') st.a[s.id] = ''; else delete st.a[s.id]; save(); go(n + 1); };
+}
+
+function nice(v) { return Array.isArray(v) ? (v.length ? v.join(', ') : 'skipped') : (v || 'skipped'); }
+
+function summary() {
+  head(total);
+  $('count').textContent = '✓';
+  main.innerHTML = `<div class="step">
+    <p class="kicker">Last step</p>
+    <h1>Here's what you picked 💖</h1>
+    <p class="hint">Tap a line to change it. When it looks right, send it to Carlos.</p>
+    <div class="sum">${steps.map((s, k) => `<div data-k="${k}" role="button" tabindex="0"><b>${esc(s.title)}</b>${esc(nice(st.a[s.id]))}</div>`).join('')}</div>
+    <div id="msg"></div>
+    <div class="foot"><button class="go" id="send">Send to Carlos</button></div>
+  </div>`;
+  main.querySelectorAll('.sum div').forEach(d => d.onclick = () => go(+d.dataset.k));
+  $('send').onclick = send;
+}
+
+function send() {
+  const b = $('send'), msg = $('msg');
+  b.disabled = true; b.textContent = 'Sending...'; msg.innerHTML = '';
+  const data = { access_key: FORM_KEY, subject: 'Gym app quiz: Dyleniss\'s answers 💖', from_name: 'Gym app quiz' };
+  steps.forEach(s => data[s.title] = nice(st.a[s.id]));
+  fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+    .then(r => r.json().then(j => r.ok && j && j.success))
+    .then(ok => { if (!ok) throw 0; st.sent = true; save(); done(); })
+    .catch(() => {
+      b.disabled = false; b.textContent = 'Try again';
+      msg.innerHTML = '<p class="msg err">That didn\'t send. Check your internet and try again, or screenshot this page and send it to Carlos.</p>';
+    });
+}
+
+function done() {
+  head(total); $('count').textContent = '✓'; $('back').hidden = true;
+  main.innerHTML = `<div class="step" style="text-align:center;margin-top:8vh">
+    <div class="big">🎉</div>
+    <h1>Sent! Thank you 💖</h1>
+    <p class="hint" style="max-width:26em;margin:12px auto 0">Carlos got your answers. Your app is being built just for you. Get ready to glow up.</p>
+    <div class="foot"><button class="skip" id="again">Change my answers</button></div>
+  </div>`;
+  $('again').onclick = () => { st.sent = false; save(); summary(); };
+}
+
+function go(n) {
+  st.i = Math.min(n, total); save();
+  window.scrollTo(0, 0);
+  if (n < 0) intro(); else if (n >= total) summary(); else render(n);
+}
+
+$('back').onclick = () => go(st.i >= total ? total - 1 : st.i - 1);
+if (st.sent) done(); else intro();
+}
+</script>
+</body>
+</html>
